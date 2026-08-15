@@ -33,13 +33,13 @@ import com.sakuraryoko.unplugged_afk.impl.player.wrap.PosWrap;
 /**
  * PosState - Wrapper around a Players' location, and rotations
  * @param location Level Identifier
- * @param x Entity Block X
- * @param y Entity Block Y
- * @param z Entity Block Z
+ * @param x Entity X
+ * @param y Entity Y
+ * @param z Entity Z
  * @param yaw Entity Yaw (XRot)
  * @param pitch Entity Rotation (YRot)
  */
-public record PosState(String location, int x, int y, int z, float yaw, float pitch)
+public record PosState(String location, double x, double y, double z, float yaw, float pitch)
 {
 	@Override
 	public @NonNull String toString()
@@ -56,7 +56,9 @@ public record PosState(String location, int x, int y, int z, float yaw, float pi
 
 		if (this.location().equals(posState.location()))
 		{
-			return  this.x() == posState.x() && this.y() == posState.y() && this.z() == posState.z();
+			return blockCoordinate(this.x()) == blockCoordinate(posState.x())
+					&& blockCoordinate(this.y()) == blockCoordinate(posState.y())
+					&& blockCoordinate(this.z()) == blockCoordinate(posState.z());
 		}
 
 		return false;
@@ -65,18 +67,18 @@ public record PosState(String location, int x, int y, int z, float yaw, float pi
 	@Override
 	public int hashCode()
 	{
-		int result = this.location().hashCode();
-		result = 31 * result + this.x();
-		result = 31 * result + this.y();
-		result = 31 * result + this.z();
-		result = 31 * result + Float.floatToIntBits(this.yaw());
-		result = 31 * result + Float.floatToIntBits(this.pitch());
-		return result;
+		int blockHash = 31 * (31 * blockCoordinate(this.x()) + blockCoordinate(this.y())) + blockCoordinate(this.z());
+		return 31 * this.location().hashCode() + blockHash;
+	}
+
+	private static int blockCoordinate(double coordinate)
+	{
+		return (int) Math.floor(coordinate);
 	}
 
 	public boolean isEmpty()
 	{
-		return this.x() == 0 && this.y() == 0 && this.z() == 0;
+		return this.x() == 0.0 && this.y() == 0.0 && this.z() == 0.0;
 	}
 
 	public boolean matches(@Nonnull ServerPlayer player)
@@ -97,15 +99,15 @@ public record PosState(String location, int x, int y, int z, float yaw, float pi
 				InitWrap.text().formatText("§f [")
 		).append(
 				InitWrap.text().formatText(
-						String.format("%d, ", this.x())
+						String.format("%f, ", this.x())
 				)
 		).append(
 				InitWrap.text().formatText(
-						String.format("%d, ", this.y())
+						String.format("%f, ", this.y())
 				)
         ).append(
 				InitWrap.text().formatText(
-						String.format("%d]§r", this.z())
+						String.format("%f]§r", this.z())
 				)
 		);
 

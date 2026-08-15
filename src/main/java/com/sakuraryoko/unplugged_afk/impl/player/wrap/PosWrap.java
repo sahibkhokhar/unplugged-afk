@@ -24,7 +24,6 @@ import javax.annotation.Nonnull;
 
 import org.jetbrains.annotations.ApiStatus;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -36,7 +35,7 @@ public class PosWrap
 {
 	public static PosState defaultPos()
 	{
-		return new PosState(Level.OVERWORLD.location().toString(), 0, 0, 0, 0f, 0f);
+		return new PosState(Level.OVERWORLD.location().toString(), 0.0, 0.0, 0.0, 0f, 0f);
 	}
 
 	public static PosState of(@Nonnull ServerPlayer player)
@@ -46,8 +45,6 @@ public class PosWrap
 		//#else
 		ResourceKey<Level> key = player.level.dimension();
 		//#endif
-		BlockPos pos = player.blockPosition();
-
-		return new PosState(key.location().toString(), pos.getX(), pos.getY(), pos.getZ(), player.getYRot(), player.getXRot());
+		return new PosState(key.location().toString(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
 	}
 }

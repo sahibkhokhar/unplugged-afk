@@ -50,7 +50,6 @@ import com.mojang.authlib.GameProfile;
 //$$ import net.minecraft.server.players.OldUsersConverter;
 //$$ import net.minecraft.world.item.component.ResolvableProfile;
 //#endif
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
@@ -230,7 +229,7 @@ public class UnpluggedServerPlayer extends ServerPlayer
 			return;
 		}
 
-		if (pos.x() == 0 && pos.y() == 0 && pos.z() == 0)
+		if (pos.isEmpty())
 		{
 			if (ConfigWrap.mainOpt().debugMode)
 			{
@@ -797,9 +796,8 @@ public class UnpluggedServerPlayer extends ServerPlayer
 			}
 
 			PosState pos = PlayerManager.getInstance().getPos(this.uuid);
-			BlockPos blockPos = this.blockPosition();
 
-			if (blockPos.getX() != pos.x() || blockPos.getY() != pos.y() || blockPos.getZ() != pos.z())
+			if (!pos.matches(this))
 			{
 				PlayerManager.getInstance().updatePlayerData(this);
 			}
